@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.1/dist/css/bootstrap.min.css" rel="stylesheet"
+    integrity="sha384-B/GM4XqrwHnWXNOWMbloTmrYXZg10cakYGmpfsR/bbzQ6JAJI4ihuyADKLnBgrCe" crossorigin="anonymous">
+  <script type="module" src="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.1/dist/js/bootstrap.bundle.min.js"
+    integrity="sha384-1a/pXj49ZQ1aHEmrJ+gMw1otqoVsYwlEnlD8mIfY2TV03r20Y0CN7uqx1tQogjPL"
+    crossorigin="anonymous"></script>
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"
+    integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo=" crossorigin="anonymous"></script>
+
+
+
+  <script>
+
+    function Return() {
+      location.href = "/ngo-dash";
+    }
+
+    $(document).ready(function () {
+
+      $("#NgoEmail").val(localStorage.getItem("activeuser")).prop("readonly", true)
+
+      // Listen for when a file is chosen in the file input
+      $("#NgoImage").change(function () {
+        let file = this.files[0];
+        if (file) {
+          let reader = new FileReader();
+          reader.onload = function (e) {
+            // Update the image source with the selected file's data URL
+            $("#NgoPrev").attr("src", e.target.result);
+          }
+          reader.readAsDataURL(file);
+        }
+      });
+
+      $("#NgoFetch").click(function () {
+        let obj = {
+          method: "post",
+          url: "/fetchNgoRecord",
+          data: {
+            emailidNgo: $("#NgoEmail").val()
+          }
+        }
+        $.ajax(obj).then(function (responseJson) {
+          alert(JSON.stringify(responseJson))
+          if (responseJson == "Invalid Id") {
+            alert("Invalid Emailid");
+            return;
+          }
+          $("#NgoName").val(responseJson.nName);
+          $("#NgoReg").val(responseJson.nRegNo);
+          $("#NgoType").val(responseJson.ntype);
+          $("#NgoAdd").val(responseJson.nAddress);
+          $("#NgoCity").val(responseJson.nCity);
+          $("#NgoPres").val(responseJson.nPresident);
+          $("#NgoCon").val(responseJson.nContact);
+          $("#NgoWeb").val(responseJson.nWebsite);
+          $("#NgoPrev").prop("src", responseJson.nURL);
+        }).fail(function (err) {
+          alert(JSON.stringify(err.responseText))
+        });
+      });
+    });
+  </script>
+</head>
+
+<body>
+
+  <nav class="navbar bg-accent fg-2">
+    <div class="container-fluid">
+      <a class="navbar-brand" href="#">
+        <img src="/pics/Logo.png" alt="Logo" width="35" height="29" class="d-inline-block align-text-center">
+        Solace
+      </a>
+      <div class="d-grid gap-2 md:d-block">
+        <a href="#" onclick="Return();" class="btn-solid theme-inverse">Dashboard</a>
+      </div>
+    </div>
+  </nav>
+
+  <span>&nbsp;</span>
+
+  <div class="container p-3 mb-2 bg-2  rounded-5 shadow-xl shadow-info p-3 bg-body rounded">
+    <form class="row g-3" action="SignupNgo" method="post" enctype="multipart/form-data">
+
+      <center>
+        <h2>NGO Registration</h2>
+        <div class="form-text">
+          Submit your NGO credentials and registration proof to connect with available donations.
+        </div>
+      </center>
+
+      <span>&nbsp;</span>
+
+      <div class="md:col-8">
+        <label for="NgoEmail" class="form-label">Email</label>
+        <input type="text" class="form-control" id="NgoEmail" name="nEmail">
+      </div>
+
+      <div class="form-group md:col-2">
+        <label for="NgoFetch" class="form-label"> &nbsp; </label>
+        <button type="button" class="btn-solid theme-primary" id="NgoFetch">Fetch Details</button>
+      </div>
+
+      <div class="md:col-5">
+        <label for="NgoName" class="form-label">NGO Name</label>
+        <input type="text" class="form-control" id="NgoName" name="nName">
+      </div>
+
+      <div class="md:col-4">
+        <label for="NgoReg" class="form-label">Reg. Number</label>
+        <input type="text" class="form-control" id="NgoReg" name="nReg">
+      </div>
+
+      <div class="md:col-3">
+        <div class="form-field">
+          <label for="NgoType" class="form-label">NGO Type</label>
+          <select class="form-control" id="NgoType" name="nType">
+            <option>Choose one…</option>
+            <option value="Animal Welfare">Animal Welfare</option>
+            <option value="Child Welfare">Child Welfare</option>
+            <option value="Disability Support">Disability Support</option>
+            <option value="Education & Literacy">Education & Literacy</option>
+            <option value="Elderly Care">Elderly Care</option>
+            <option value="Food & Hunger Relief">Food & Hunger Relief</option>
+            <option value="Healthcare & Medical Aid">Healthcare & Medical Aid</option>
+            <option value="Poverty Alleviation">Poverty Alleviation</option>
+            <option value="Rural Development">Rural Development</option>
+            <option value="Women Empowerment">Women Empowerment</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="md:col-8">
+        <label for="NgoAdd" class="form-label">Address</label>
+        <input type="text" class="form-control" id="NgoAdd" name="nAdd" placeholder="House / Flat No., Street, Locality">
+      </div>
+
+      <div class="md:col-4">
+        <label for="NgoCity" class="form-label">City</label>
+        <input type="text" class="form-control" id="NgoCity" name="nCity">
+      </div>
+
+      <div class="md:col-7">
+        <label for="NgoPres" class="form-label">President Name</label>
+        <input type="text" class="form-control" id="NgoPres" name="nPres">
+      </div>
+
+      <div class="md:col-5">
+        <label for="NgoCon" class="form-label">Contact No.</label>
+        <input type="text" class="form-control" id="NgoCon" name="nCon" placeholder="+91">
+      </div>
+
+      <div class="md:col-6">
+        <label for="NgoWeb" class="form-label">Website</label>
+        <input type="text" class="form-control" id="NgoWeb" name="nWeb" placeholder="https://www.ngo.com">
+      </div>
+
+      <div class="md:col-6">
+        <label for="ngoImage" class="form-label">Registeration Proof</label>
+        <input type="file" class="form-control" id="NgoImage" name="nImage" accept="image/*">
+        <img src="" id="NgoPrev" alt="" style=" width: 150px; margin-top: 10px; border-radius: 8px;">
+      </div>
+
+      <div class="md:col-1">
+        <button type="submit" class="btn-solid theme-primary" id="NgoSign">Sign in</button>
+      </div>
+
+      <div class="md:col-10">
+        <button type="submit" class="btn-solid theme-primary" id="NgoUpdate" formaction="/NgoUpdate">Update</button>
+      </div>
+
+
+    </form>
+  </div>
+</body>
+
+</html>

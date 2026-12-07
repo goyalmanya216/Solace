@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.1/dist/css/bootstrap.min.css" rel="stylesheet"
+    integrity="sha384-B/GM4XqrwHnWXNOWMbloTmrYXZg10cakYGmpfsR/bbzQ6JAJI4ihuyADKLnBgrCe" crossorigin="anonymous">
+  <script type="module" src="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.1/dist/js/bootstrap.bundle.min.js"
+    integrity="sha384-1a/pXj49ZQ1aHEmrJ+gMw1otqoVsYwlEnlD8mIfY2TV03r20Y0CN7uqx1tQogjPL"
+    crossorigin="anonymous"></script>
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"
+    integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo=" crossorigin="anonymous"></script>
+
+
+
+  <script>
+
+    function Return() {
+      location.href = "/donor-dash";
+    }
+
+    $(document).ready(function () {
+
+      $("#DonEmail").val(localStorage.getItem("activeuser")).prop("readonly", true)
+
+      $("#DonPin").on("blur", function () {
+        let pincode = $("#DonPin").val().trim();
+
+        let obj = {
+          method: "get",
+          url: "https://api.postalpincode.in/pincode/" + pincode,
+        };
+
+        $.ajax(obj).then(function (response) {
+          if (response[0].Status != "Success") {
+            alert("Invalid Pin Code");
+            $("#DonAr").val("");
+            $("#DonDis").val("");
+            return;
+          }
+
+          let p = response[0].PostOffice[0];
+          $("#DonAr").val(p.Name);
+          $("#DonDis").val(p.District);
+        }).fail(function () {
+          alert("Could not fetch Pin Details");
+        })
+      });
+
+      $("#DonFetch").click(function () {
+        let obj = {
+          method: "post",
+          url: "/fetchDonRecord",
+          data: {
+            emailidDon: $("#DonEmail").val()
+          }
+        }
+        $.ajax(obj).then(function (responseJson) {
+          alert(JSON.stringify(responseJson))
+          if (responseJson == "Invalid Id") {
+            alert("Invalid Emailid");
+            return;
+          }
+          $("#DonName").val(responseJson.dName);
+          $("#DonCon").val(responseJson.dContact);
+          $("#DonAdh").val(responseJson.dAdhaar);
+          $("#DonAdd").val(responseJson.dAddress);
+          $("#DonPin").val(responseJson.dPin);
+          $("#DonAr").val(responseJson.dArea);
+          $("#DonDis").val(responseJson.dDistrict);
+          $("#DonFrom").val(responseJson.dFrom);
+          $("#DonTo").val(responseJson.dTo);
+        }).fail(function (err) {
+          alert(JSON.stringify(err.responseText))
+        });
+      });
+    });
+  </script>
+</head>
+
+<body>
+
+  <nav class="navbar bg-accent fg-2">
+    <div class="container-fluid">
+      <a class="navbar-brand" href="#">
+        <img src="/pics/Logo.png" alt="Logo" width="35" height="29" class="d-inline-block align-text-center">
+        Solace
+      </a>
+      <div class="d-grid gap-2 md:d-block">
+        <a href="#" onclick="Return();" class="btn-solid theme-inverse">Dashboard</a>
+      </div>
+    </div>
+  </nav>
+
+  <span>&nbsp;</span>
+
+  <div class="container p-3 mb-2 bg-2  rounded-5 shadow-xl shadow-info p-3 bg-body rounded">
+    <form class="row g-3" action="SignupDon" method="post">
+      <center>
+        <h2>
+          Donor Registration
+        </h2>
+        <div class="form-text">
+          Step up to share care — register your details or update an existing donor profile.
+        </div>
+      </center>
+
+      <div class="form-group md:col-8">
+        <label for="DonEmail" class="form-label">Email</label>
+        <input type="text" class="form-control" id="DonEmail" name="dEmail">
+      </div>
+      <div class="form-group md:col-2">
+        <label for="DonFetch" class="form-label"> &nbsp; </label>
+        <button type="button" class="btn-solid theme-primary" id="DonFetch">Fetch Details</button>
+      </div>
+
+      <div class="md:col-5">
+        <label for="DonName" class="form-label">Name</label>
+        <input type="text" class="form-control" id="DonName" name="dName">
+      </div>
+      <div class="md:col-3">
+        <label for="DonCon" class="form-label">Contact Number</label>
+        <input type="text" class="form-control" id="DonCon" name="dCon" placeholder="+91">
+      </div>
+      <div class="md:col-4">
+        <label for="DonAdh" class="form-label">Adhaar Number</label>
+        <input type="text" class="form-control" id="DonAdh" name="dAdh">
+      </div>
+      <div class="col-8">
+        <label for="DonAdd" class="form-label">Address</label>
+        <input type="text" class="form-control" id="DonAdd" name="dAdd"
+          placeholder="House / Flat No., Street, Locality">
+      </div>
+      <div class="md:col-4">
+        <label for="DonPin" class="form-label">Pin Code</label>
+        <input type="text" class="form-control" id="DonPin" name="dPin">
+      </div>
+
+      <div class="md:col-6">
+        <label for="DonAr" class="form-label">Region</label>
+        <input type="text" class="form-control" id="DonAr" name="dAr" readonly>
+      </div>
+
+      <div class="md:col-6">
+        <label for="DonDis" class="form-label">District</label>
+        <input type="text" class="form-control" id="DonDis" name="dDis" readonly>
+      </div>
+      <div class="md:col-3">
+        <div class="form-field">
+          <label for="DonFrom" class="form-label">Contact Hours From</label>
+          <select class="form-control" id="DonFrom" name="dFrom">
+            <option>Choose one…</option>
+            <option value="9am">9am</option>
+            <option value="10am">10am</option>
+            <option value="11am">11am</option>
+            <option value="12pm">12pm</option>
+            <option value="1pm">1pm</option>
+            <option value="2pm">2pm</option>
+            <option value="3pm">3pm</option>
+            <option value="4pm">4pm</option>
+            <option value="5pm">5pm</option>
+          </select>
+        </div>
+      </div>
+      <div class="md:col-3">
+        <div class="form-field">
+          <label for="DonTo" class="form-label">To</label>
+          <select class="form-control" id="DonTo" name="dTo">
+            <option>Choose one…</option>
+            <option value="9am">9am</option>
+            <option value="10am">10am</option>
+            <option value="11am">11am</option>
+            <option value="12pm">12pm</option>
+            <option value="1pm">1pm</option>
+            <option value="2pm">2pm</option>
+            <option value="3pm">3pm</option>
+            <option value="4pm">4pm</option>
+            <option value="5pm">5pm</option>
+          </select>
+        </div>
+      </div>
+      <div class="md:col-6">&nbsp;</div>
+
+      <div class="col-1">
+        <button type="submit" class="btn-solid theme-primary" id="DonSign">Sign in</button>
+      </div>
+
+      <div class="col-10">
+        <button type="submit" class="btn-solid theme-primary" id="DonUpdate" formaction="/DonUpdate">Update</button>
+      </div>
+    </form>
+  </div>
+</body>
+
+</html>

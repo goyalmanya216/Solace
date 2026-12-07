@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.1/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-B/GM4XqrwHnWXNOWMbloTmrYXZg10cakYGmpfsR/bbzQ6JAJI4ihuyADKLnBgrCe" crossorigin="anonymous">
+
+    <script type="module" src="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.1/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-1a/pXj49ZQ1aHEmrJ+gMw1otqoVsYwlEnlD8mIfY2TV03r20Y0CN7uqx1tQogjPL"
+        crossorigin="anonymous"></script>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/angular.js/1.8.3/angular.min.js"></script>
+
+    <script>
+
+        let myModule = angular.module("moudulesearch", []);
+        let myController = myModule.controller("controllersearch", function ($scope, $http) {
+            ///====================AJAX==============
+
+            $scope.district = [{}];//array of json
+            $scope.load_cities = function () {
+                let url = "/get-cities";
+                $http.get(url).then(function (resp) {
+                    //alert(JSON.stringify(resp.data))
+                    $scope.district = resp.data;//json array received in .data
+
+                }, function (err) {
+                    alert(JSON.stringify(err))
+                })
+            }
+
+            $scope.categories = [{}];
+            $scope.load_categories = function () {
+                $http.get("/get-categories").then(function (resp) {
+                    //alert(JSON.stringify(resp.data))
+                    $scope.categories = resp.data;
+                }, function (err) {
+                    alert(JSON.stringify(err));
+                });
+            }
+
+            /*
+            $scope.result = [{}];
+            $scope.doShowAll = function () {
+                $http.post("/doShow").then(function (resp) {
+                    //alert(JSON.stringify(resp.data))
+                    $scope.result = resp.data;
+                }, function (err) {
+                    alert(JSON.stringify(err))
+                })
+            }*/
+
+            $scope.detail = [{}];
+            $scope.FetchDetails = function (email) {
+                //alert(emailid)
+                let url = "/fetchDetail?wantedEmailid=" + email;
+                $http.get(url).then(function (resp) {
+                    //alert(JSON.stringify(resp.data))
+                    $scope.detail = resp.data[0];
+
+                }, function (err) {
+                    alert(JSON.stringify(err))
+                })
+
+            }
+
+            $scope.equip = [];
+            $scope.findEquip = function (email) {
+
+                if (!$scope.District || !$scope.Category) {
+                    alert("Please select City or Category")
+                    return;
+                }
+                //alert(emailid)
+                let url = "/findEq?txtcity=" + encodeURIComponent($scope.District) + "&txtcategory=" + encodeURIComponent($scope.Category);
+                $http.get(url).then(function (resp) {
+                    //alert(JSON.stringify(resp.data))
+                    $scope.equip = resp.data;
+                    //alert("Equipments found are:"+JSON.stringify(resp.data))
+
+                }, function (err) {
+                    alert(JSON.stringify(err))
+                })
+
+            }
+
+        })
+
+    </script>
+</head>
+
+<body ng-app="moudulesearch" ng-controller="controllersearch" ng-init="load_cities();load_categories();">
+
+    <nav class="navbar bg-accent fg-2">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="#">
+                <img src="/pics/Logo.png" alt="Logo" width="35" height="29" class="d-inline-block align-text-center">
+                Solace
+            </a>
+        </div>
+    </nav>
+
+    <span>&nbsp;</span>
+
+    <div class="container p-3 mb-2 bg-2  rounded-5 shadow-xl shadow-info p-3 bg-body rounded">
+        <div class="container">
+            <form class="row g-3">
+                <center>
+                    <h2>
+                        Equipment Finder
+                    </h2>
+                </center>
+
+                <span>&nbsp;</span>
+
+                <!--
+            <div class="form-group md:col-5">
+                <label for="DonEmail" class="form-label">City</label>
+                <select class="form-control" id="EqpCat" name="eCat">
+                    <option>Choose one…</option>
+                    <option value="Bathinda">Bathinda</option>
+                    <option value="Chandigarh">Chandigarh</option>
+                    <option value="Delhi">Delhi</option>
+                    <option value="Jaipur">Jaipur</option>
+                </select>
+            </div>
+
+            
+            <div class="form-group md:col-5">
+                <label for="EqpCat" class="form-label">Equipment Category</label>
+                <select class="form-control" id="EqpCat" name="eCat">
+                    <option>Choose one…</option>
+                    <option value="Health Monitors">Health Monitors</option>
+                    <option value="Glucometer & Diabetes Supplies">Glucometer & Diabetes Supplies</option>
+                    <option value="Mobility Aids">Mobility Aids</option>
+                    <option value="Orthopaedic Braces and Supports">Orthopaedic Braces and Supports</option>
+                    <option value="Posture Correctors">Posture Correctors</option>
+                    <option value="Post-Surgery and Maternity Belts">Post-Surgery and Maternity Belts</option>
+                    <option value="Compression Garments">Compression Garments</option>
+                </select>
+            </div>
+            -->
+
+                <div class="form-group md:col-5">
+                    <label for="EqpDis" class="form-label">District</label>
+                    <select class="form-control" ng-model="District">
+                        <option value="">Select</option>
+                        <option ng-repeat="obj in district" value="{{obj.dDistrict}}">{{obj.dDistrict}}</option>//json
+                        will
+                        be received so we take obj instead of string
+                    </select>
+                </div>
+
+
+                <div class="form-group md:col-5">
+                    <label for="EqpCat" class="form-label">Equipment Category</label>
+                    <select class="form-control" ng-model="Category">
+                        <option value="">Select</option>
+                        <option ng-repeat="obj in categories" value="{{obj.category}}">{{obj.category}}</option>//json
+                        will
+                        be received so we take obj instead of string
+                    </select>
+                </div>
+
+
+                <div class="form-group md:col-2">
+                    <label for="DonFetch" class="form-label"> &nbsp; </label>
+                    <input type="button" class="btn-solid theme-primary" id="DonFetch" value="FIND"
+                        ng-click="findEquip();">
+                </div>
+            </form>
+        </div>
+
+        <div>&nbsp;</div>
+
+        <dialog class="dialog dialog-slide-up" id="Details" aria-labelledby="slideUpDialogLabel">
+            <div class="dialog-header">
+                <h1 class="dialog-title" id="slideUpDialogLabel">Details of Donor</h1>
+                <button type="button" class="btn-close" data-bs-dismiss="dialog" aria-label="Close"></button>
+            </div>
+            <div class="dialog-body">
+                <p><strong>Name: </strong>{{detail.dName}}</p>
+                <p><strong>Contact: </strong>{{detail.dContact}}</p>
+                <p><strong>Email: </strong>{{detail.demail}}</p>
+                <p><strong>Area: </strong>{{detail.dArea}}</p>
+                <p><strong>Contact Hours: </strong>{{detail.dFrom}} - {{detail.dTo}}</p>
+            </div>
+        </dialog>
+
+        <div class="container">
+            <div class="row">
+                <center>
+                    <h3>
+                        Available Equipments
+                    </h3>
+                </center>
+                <div class="sm:col-3 mb-3 sm:mb-0 " ng-repeat="obj in equip">
+                    <div class="card h-100 h bg-secondary ">
+                        <img src={{obj.picurl}} class="card-img-top" alt="">
+                        <div class="card-body">
+                            <p class="card-text">
+                                <strong>Equipment Category:</strong> {{obj.category}}
+                            </p>
+                            <p class="card-text">
+                                <strong>Email:</strong> {{obj.demail}}
+                            </p>
+                            <button type="button" class="btn-solid theme-primary" ng-click="FetchDetails(obj.demail);"
+                                data-bs-toggle="dialog" data-bs-target="#Details">
+                                Contact Donor
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+</body>
+
+</html>

@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI"
+        crossorigin="anonymous"></script>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/angular.js/1.8.3/angular.min.js"></script>
+
+    <script>
+
+        function Return() {
+            location.href = "/donor-dash";
+        }
+
+
+        let myModule = angular.module("mouduleequip", []);
+        let myController = myModule.controller("controllerequip", function ($scope, $http) {
+            ///====================AJAX==============
+            $scope.jsonAry = [];
+            $scope.doShowAll = function () {
+                let url = "/doShowAllequip";
+                $http.get(url).then(function (resp) {
+                    $scope.jsonAry = resp.data;
+                }, function (err) {
+                    alert(JSON.stringify(err))
+                })
+            }
+
+            $scope.doDelete = function (id, emailid) {
+
+                let x = confirm("Are you sure?")
+
+                if (x == false)
+                    return;
+                let url = "/doDeleteequip?id=" + id + "&txtEmail=" + emailid; //query String : url+keyValue Pairs
+                $http.get(url).then(function (resp) {
+                    alert(JSON.stringify(resp.data))
+                    $scope.doShowAll();
+
+                }, function (err) {
+                    alert(JSON.stringify(err))
+                })
+            }
+        })
+
+
+
+    </script>
+</head>
+
+<body ng-app="mouduleequip" ng-controller="controllerequip" ng-init="doShowAll();">
+
+    <nav class="navbar bg-accent fg-2">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="#">
+                <img src="/pics/Logo.png" alt="Logo" width="35" height="29" class="d-inline-block align-text-center">
+                Solace
+            </a>
+            <div class="d-grid gap-2 md:d-block">
+                <a href="#" onclick="Return();" class="btn-solid theme-inverse">Dashboard</a>
+            </div>
+        </div>
+    </nav>
+
+    <center>
+        <h3>Equipments' Records</h3>
+    </center>
+
+    <span>&nbsp;</span>
+
+    <div class="container">
+        <table class="table">
+            <tr>
+                <th>Sr.No</th>
+                <th>Category</th>
+                <th>Pic</th>
+            </tr>
+            <tr ng-repeat="obj in jsonAry">
+                <td>{{$index+1}}</td>
+                <td>{{obj.category}}</td>
+                <td>
+                    <img src={{obj.picurl}} width="80" height="50" alt="">
+                </td>
+                <th>
+                    <a href="" class="btn btn-outline-danger" ng-click="doDelete(obj.rid,obj.emailid)">Remove</a>
+                </th>
+            </tr>
+        </table>
+    </div>
+</body>
+
+</html>

@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI"
+        crossorigin="anonymous"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/angular.js/1.8.3/angular.min.js"></script>
+
+    <script>
+
+        let myModule = angular.module("moudulengo", []);
+        let myController = myModule.controller("controllerngo", function ($scope, $http) {
+            ///====================AJAX==============
+            $scope.jsonAry = [];
+            $scope.doShowAll = function () {
+                let url = "/doShowAllngo";
+                $http.get(url).then(function (resp) {
+                    $scope.jsonAry = resp.data;
+                }, function (err) {
+                    alert(JSON.stringify(err))
+                })
+            }
+        })
+    </script>
+</head>
+
+<body ng-app="moudulengo" ng-controller="controllerngo" ng-init="doShowAll();">
+    <center>
+        <h3>All Records</h3>
+    </center>
+    <div class="container">
+        <table class="table">
+            <tr>
+                <th>Sr.No</th>
+                <th>emailid</th>
+                <th>Name</th>
+                <th>Reg. No.</th>
+                <th>Type</th>
+                <th>Adress</th>
+                <th>City</th>
+                <th>President</th>
+                <th>Contact</th>
+                <th>Website</th>
+            </tr>
+            <tr ng-repeat="obj in jsonAry">
+                <td>{{$index+1}}</td>
+                <td>{{obj.nemail}}</td>
+                <td>{{obj.nName}}</td>
+                <td>{{obj.nRegNo}}</td>
+                <td>{{obj.ntype}}</td>
+                <td>{{obj.nAddress}}</td>
+                <td>{{obj.nCity}}</td>
+                <td>{{obj.nPresident}}</td>
+                <td>{{obj.nContact}}</td>
+                <td>{{obj.nWebsite}}</td>
+            </tr>
+        </table>
+    </div>
+</body>
+
+</html>

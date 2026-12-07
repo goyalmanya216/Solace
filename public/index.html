@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.1/dist/css/bootstrap.min.css" rel="stylesheet"
+    integrity="sha384-B/GM4XqrwHnWXNOWMbloTmrYXZg10cakYGmpfsR/bbzQ6JAJI4ihuyADKLnBgrCe" crossorigin="anonymous">
+
+  <script type="module" src="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.1/dist/js/bootstrap.bundle.min.js"
+    integrity="sha384-1a/pXj49ZQ1aHEmrJ+gMw1otqoVsYwlEnlD8mIfY2TV03r20Y0CN7uqx1tQogjPL"
+    crossorigin="anonymous"></script>
+
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"
+    integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo=" crossorigin="anonymous"></script>
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.0/css/all.min.css">
+
+
+  <script>
+    $(document).ready(function () {
+
+      $("#btnSign").click(function () {
+        let obj = {
+          method: "post",
+          url: "/SignupNow",
+          data: {
+            xEmail: $("#txtEmail").val(),
+            xPwd: $("#txtPwd").val(),
+            xUser: $("#comboUser").val(),
+
+          }
+        }
+        //AJAX Call
+        $.ajax(obj).then(function (response) {
+          alert(response)
+          $("#errSign").html(response);
+        }).fail(function (err) {
+          alert(JSON.stringify(err.responseText))
+        });
+      });
+
+      $("#btnLogin").click(function () {
+        let obj = {
+          method: "post",
+          url: "/LoginNow",
+          data: {
+            xEmail: $("#loginEmail").val(),
+            xPwd: $("#loginPwd").val()
+          }
+        };
+
+        $.ajax(obj).then(function (response) {
+          alert(response);
+          localStorage.setItem("activeuser", $("#loginEmail").val());
+
+          if (response == "Donor")
+            location.href = "/donor-dash";
+
+          else if (response == "Needy")
+            location.href = "/needy-dash";
+
+          else if (response == "Ngo")
+            location.href = "/ngo-dash";
+
+        }).fail(function (err) {
+          alert(JSON.stringify(err.responseText));
+        });
+      });
+
+    })
+  </script>
+</head>
+
+<body>
+
+
+  <!--=========================signup modal=================================-->
+  <dialog class="dialog dialog-slide-up" id="Signup">
+
+    <div class="dialog-header">
+      <h1 class="dialog-title">SignUp</h1>
+      <button type="button" class="btn-close" data-bs-dismiss="dialog" aria-label="Close"></button>
+    </div>
+    <div class="dialog-body">
+      <form action="/SignupNow" method="post">
+        <div class="mb-3">
+          <label for="txtEmail" class="form-label">Email address</label>
+          <input type="text" class="form-control" id="txtEmail" aria-describedby="emailHelp">
+          <div id="emailHelp" class="form-text">We’ll never share your email with anyone else.</div>
+        </div>
+        <div id="errSign" class="mb-3" class="fg-danger"></div>
+        <div class="mb-3">
+          <label for="txtPwd" class="form-label">Password</label>
+          <input type="password" class="form-control" id="txtPwd">
+        </div>
+        <div class="mb-3">
+          <label for="comboUser" class="form-label">User Type</label>
+          <select class="form-control" id="comboUser" name="comboUser">
+            <option value="">Choose one…</option>
+            <option value="Ngo">Ngo</option>
+            <option value="Donor">Donor</option>
+            <option value="Needy">Needy</option>
+          </select>
+        </div>
+
+        <div class="dialog-footer">
+          <input type="button" class="btn-solid theme-primary" id="btnSign" value="Sign Up">
+        </div>
+      </form>
+    </div>
+  </dialog>
+
+  <!--=========================login modal=================================-->
+  <dialog class="dialog dialog-slide-up" id="Login">
+
+    <div class="dialog-header">
+      <i class="fa-solid fa-user-lock"></i>
+      <h1 class="dialog-title">LogIn</h1>
+      <button type="button" class="btn-close" data-bs-dismiss="dialog" aria-label="Close"></button>
+    </div>
+    <div class="dialog-body">
+      <form action="/LoginNow" method="post">
+        <div class="mb-3">
+          <label for="loginEmail" class="form-label">Email address</label>
+          <input type="text" class="form-control" id="loginEmail" aria-describedby="emailHelp">
+          <div id="emailHelp" class="form-text">We’ll never share your email with anyone else.</div>
+        </div>
+        <div class="mb-3">
+          <label for="loginPwd" class="form-label">Password</label>
+          <input type="password" class="form-control" id="loginPwd">
+        </div>
+        <div class="dialog-footer">
+          <input type="button" class="btn-solid theme-primary" id="btnLogin" value="Sign In">
+        </div>
+      </form>
+    </div>
+  </dialog>
+
+  <!--=========================navbar=================================-->
+  <nav class="navbar bg-accent fg-2">
+    <div class="container-fluid">
+      <a class="navbar-brand px-5" href="#">
+        <img src="/pics/Logo.png" alt="Logo" width="38" height="32" class="d-inline-block align-text-center">
+        Solace
+      </a>
+      <div class="d-grid gap-2 md:d-block">
+        <button data-bs-toggle="dialog" data-bs-target="#Signup" class="btn-subtle theme-danger hover-lift"
+          type="button">Signup</button>
+        <button  data-bs-toggle="dialog" data-bs-target="#Login" class="btn-subtle theme-warning hover-lift"
+          type="button">Login</button>
+      </div>
+    </div>
+  </nav>
+
+
+  <!--=========================carousal=================================-->
+  <div id="carousel" class="carousel slide carousel carousel-overlay slide">
+    <div class="carousel-inner rounded-5">
+      <div class="carousel-item active">
+        <div class="d-flex flex-column justify-content-center bg-subtle-primary p-9 bg-1 rounded-5"
+          style="min-height: 320px;">
+          <h3>Turn Spare Care Into Someone’s Recovery</h3>
+          <p class="fg-emphasis-secondary mb-3">Connect unused household medicines and medical equipment with verified
+            NGOs and families who need them most.
+          </p>
+        </div>
+      </div>
+      <div class="carousel-item">
+        <div class="d-flex flex-column justify-content-center text-center bg-subtle-success p-9 bg-2 rounded-5"
+          style="min-height: 320px;">
+          <h3>Have Medical Gear Sitting Unused?</h3>
+          <p class="fg-emphasis-secondary mb-3">List unopened, unexpired medicines or lend wheelchairs, crutches, and
+            monitors to people in your community.</p>
+        </div>
+      </div>
+      <div class="carousel-item">
+        <div class="d-flex flex-column justify-content-center text-end bg-subtle-warning p-9 bg-3 rounded-5"
+          style="min-height: 320px;">
+          <h3>Verified Medical Aid, Zero Wastage</h3>
+          <p class="fg-emphasis-secondary mb-3">Request essential equipment, verify community needs, and manage local
+            medical stock through dedicated dashboards.</p>
+        </div>
+      </div>
+    </div>
+    <div class="carousel-overlay-controls">
+      <button class="btn-icon btn-sm btn-subtle theme-secondary" type="button" data-bs-target="#carousel"
+        data-bs-slide="prev">
+        <span class="carousel-icon-prev" aria-hidden="true"></span>
+        <span class="visually-hidden">Previous</span>
+      </button>
+      <div class="carousel-indicators">
+        <button type="button" data-bs-target="#carousel" data-bs-slide-to="0" class="active"
+          aria-current="true" aria-label="Slide 1"></button>
+        <button type="button" data-bs-target="#carousel" data-bs-slide-to="1" aria-label="Slide 2"></button>
+        <button type="button" data-bs-target="#carousel" data-bs-slide-to="2" aria-label="Slide 3"></button>
+      </div>
+      <button class="btn-icon btn-sm btn-subtle theme-secondary" type="button" data-bs-target="#carousel"
+        data-bs-slide="next">
+        <span class="carousel-icon-next" aria-hidden="true"></span>
+        <span class="visually-hidden">Next</span>
+      </button>
+    </div>
+  </div>
+
+  <span>&nbsp;</span>
+
+  <div class="container">
+
+    <!--========================our services=================================-->
+    <span class="d-block p-2 theme-accent theme-contrast">
+      <center>OUR SERVICES</center>
+    </span>
+
+    <span>&nbsp;</span>
+
+    <div class="container">
+      <div class="row">
+        <div class="sm:col-4 mb-3 sm:mb-0 ">
+          <div class="card h-100 h bg-secondary ">
+            <img src="/pics/donor.png" class="card-img-top" alt="">
+            <div class="card-body  fg-black">
+              <h4 class="card-title">Donate or Lend</h4>
+              <p class="card-text">List unopened, unexpired medicines or lend spare health equipment like nebulizers and
+                walkers.</p>
+              <button type="button" data-bs-toggle="dialog" data-bs-target="#Signup" class="btn-subtle theme-warning">Donor
+                Dashboard</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="sm:col-4">
+          <div class="card h-100 bg-secondary">
+            <img src="/pics/needy.png" class="card-img-top" alt="">
+            <div class="card-body fg-black">
+              <h4 class="card-title">Request Medical Aid</h4>
+              <p class="card-text">Search available gear and essential medicines nearby and submit a verified request in
+                minutes.</p>
+              <button type="button" data-bs-toggle="dialog" data-bs-target="#Signup"
+                class="btn-subtle theme-warning">Request Aid</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="sm:col-4">
+          <div class="card h-100 bg-secondary">
+            <img src="/pics/ngo.png" class="card-img-top" alt="">
+            <div class="card-body fg-black">
+              <h4 class="card-title">NGO Partner Hub</h4>
+              <p class="card-text">Verify community needs, manage local stock, and bridge the gap between donors and
+                patients.</p>
+              <button type="button" data-bs-toggle="dialog" data-bs-target="#Signup" class="btn-subtle theme-warning">NGO
+                Portal</button>
+            </div>
+          </div>
+        </div>
+
+
+      </div>
+    </div>
+
+    <span>&nbsp;</span>
+
+    <!--=========================reach us================================-->
+    <span class="d-block p-2 theme-accent theme-contrast">
+      <center>REACH US</center>
+    </span>
+    <center>
+      <iframe
+        src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3560.5285367969445!2d75.8640319757339!3d26.82313667670065!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x396db770070b115f%3A0x6f306afd08a3e737!2sSwami%20Keshvanand%20Institute%20of%20Technology%2C%20Management%20%26%20Gramothan%20(SKIT)!5e0!3m2!1sen!2sin!4v1794677414782!5m2!1sen!2sin"
+        width="600" height="450" style="border:0;" allowfullscreen="" loading="lazy"
+        referrerpolicy="strict-origin-when-cross-origin"></iframe>
+    </center>
+
+    <span>&nbsp;</span>
+    <!--=========================meet us=================================-->
+    <span class="d-block p-2 theme-accent theme-contrast">
+      <center>MEET US</center>
+    </span>
+
+    <span>&nbsp;</span>
+
+    <div class="container">
+      <div class="row">
+        <div class="sm:col-6 mb-3 sm:mb-0">
+          <div class="card card-row">
+            <img src="/pics/rajesh-sir.jpeg" class="img-thumbnail card-img-start"
+              style="width: 130px; object-fit: cover;" alt="Rajesh Bansal">
+            <div class="card-body">
+              <h4 class="card-title">Under the Guidance Of</h4>
+              <p class="card-text">
+                Name: Rajesh Bansal<br>
+                Email: bcebti@gmail.com
+              </p>
+            </div>
+          </div>
+        </div>
+
+
+        <div class="sm:col-6 mb-3 sm:mb-0">
+          <div class="card card-row">
+            <img src="" class="img-thumbnail card-img-start" style="width: 130px; object-fit: cover;" alt="Manya Goyal">
+            <div class="card-body">
+              <h4 class="card-title">Developed By</h4>
+              <p class="card-text">
+                Name: Manya Goyal<br>
+                Email: goyalmanya216@gmail.com<br>
+                College: SKIT, Jaipur
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+  <span class="d-block p-1 theme-accent theme-contrast">
+    <center><i class="fa-regular fa-copyright"></i> 2026. All Rights Reserved</center>
+  </span>
+</body>
+
+</html>

@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.1/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-B/GM4XqrwHnWXNOWMbloTmrYXZg10cakYGmpfsR/bbzQ6JAJI4ihuyADKLnBgrCe" crossorigin="anonymous">
+    <script type="module" src="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.1/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-1a/pXj49ZQ1aHEmrJ+gMw1otqoVsYwlEnlD8mIfY2TV03r20Y0CN7uqx1tQogjPL"
+        crossorigin="anonymous"></script>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"
+        integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo=" crossorigin="anonymous"></script>
+
+    <script>
+
+        function Return() {
+            location.href = "/donor-dash";
+        }
+
+        $(document).ready(function () {
+
+            $("#MedEmail").val(localStorage.getItem("activeuser")).prop("readonly", true)
+
+            // Listen for when a file is chosen in the file input
+            $("#MedImage").change(function () {
+                let file = this.files[0];
+                if (file) {
+                    let reader = new FileReader();
+                    reader.onload = function (e) {
+                        // Update the image source with the selected file's data URL
+                        $("#MedPrev").attr("src", e.target.result);
+                    }
+                    reader.readAsDataURL(file);
+                }
+            });
+
+        });
+
+    </script>
+
+</head>
+
+<body>
+
+    <nav class="navbar bg-accent fg-2">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="#">
+                <img src="/pics/Logo.png" alt="Logo" width="35" height="29" class="d-inline-block align-text-center">
+                Solace
+            </a>
+            <div class="d-grid gap-2 md:d-block">
+                <a href="#" onclick="Return();" class="btn-solid theme-inverse">Dashboard</a>
+            </div>
+        </div>
+    </nav>
+
+    <span class="border border-bottom-0">
+        <div
+            class="container p-3 mb-2 bg-2  rounded-5 shadow-xl shadow-primary p-3 bg-body rounded">
+            <div class="row justify-content-center">
+                <div class="col-md-6 col-lg-6">
+                    <span>&nbsp;</span>
+                    <form class="row g-3" action="AvailMedicine" method="post" enctype="multipart/form-data">
+                        <center>
+                            <h2>
+                                Medicine Availability
+                            </h2>
+                            <div class="form-text">
+                                Share details of unopened, unexpired medicines you'd like to donate to NGOs.
+                            </div>
+                        </center>
+
+                        <div class="md:col-8">
+                            <label for="MedEmail" class="form-label">Email</label>
+                            <input type="text" class="form-control" id="MedEmail" name="mEmail">
+                        </div>
+
+                        <div class="md:col-5">
+                            <label for="MedName" class="form-label">Medicine Name</label>
+                            <input type="text" class="form-control" id="MedName" name="mName">
+                        </div>
+
+                        <div class="md:col-4">
+                            <label for="MedCom" class="form-label">Company</label>
+                            <input type="text" class="form-control" id="MedCom" name="mCom">
+                        </div>
+
+                        <div class="md:col-3">
+                            <label for="MedPow" class="form-label">Power(mg)</label>
+                            <input type="text" class="form-control" id="MedPow" name="mPow">
+                        </div>
+
+                        <div class="md:col-4">
+                            <label for="MedQty" class="form-label">Quantity</label>
+                            <input type="text" class="form-control" id="MedQty" name="mQty">
+                        </div>
+
+                        <div class="md:col-4">
+                            <div class="form-field">
+                                <label for="MedPack" class="form-label">Packing</label>
+                                <select class="form-control" id="MedPack" name="mPack">
+                                    <option>Choose one…</option>
+                                    <option value="Capsules">Capsules</option>
+                                    <option value="Sachets">Sachets</option>
+                                    <option value="Pre-filled Syringes">Pre-filled Syringes</option>
+                                    <option value="Soft Tubes">Soft Tubes</option>
+                                    <option value="Tablets">Tablets</option>
+                                    <option value="Dropper Bottles">Dropper Bottles</option>
+                                    <option value="Syrup Bottles">Syrup Bottles</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="md:col-2">
+                            <label for="MedExp" class="form-label">Date of Expiry</label>
+                            <input type="date" class="form-control" id="MedExp" name="mExp">
+                        </div>
+
+                        <div class="mb-5">
+                            <label for="MedImage" class="form-label">Medicine Picture</label>
+                            <input type="file" class="form-control" id="MedImage" name="mImage" accept="image/*">
+                            <img src="" id="MedPrev" alt=""
+                                style=" width: 150px; margin-top: 10px; border-radius: 8px;">
+                        </div>
+
+                        <div class="col-1">
+                            <button type="submit" class="btn-solid theme-primary" id="AvailMed">Avail to NGOs</button>
+                        </div>
+
+                    </form>
+                </div>
+            </div>
+        </div>
+    </span>
+</body>
+
+</html>
